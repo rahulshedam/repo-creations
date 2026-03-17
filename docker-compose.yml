@@ -1,0 +1,8 @@
+version: '3.8'
+
+services:
+  repo-bootstrap:
+    build: .
+    volumes:
+      - ./:/config:ro
+    command: --config /config/github-config.yml

@@ -1,0 +1,99 @@
+# ─────────────────────────────────────────────────
+# GitHub example
+# Usage: npx repo-bootstrap --config github-config.yml
+# ─────────────────────────────────────────────────
+
+provider: github
+
+auth:
+  token: ghp_your_github_token_here   # needs: repo, admin:org scopes
+
+# Create multiple repos at once
+# Use singular "repo:" for a single repo; "repos:" for multiple
+repos:
+  - org: my-company                  # GitHub org (or your username for personal repos)
+    name: payments-service
+    visibility: private
+    description: "Payments microservice"
+    # Optional: repo-specific members (merged with global). List or comma-separated:
+    # members: "charlie:push, dave:pull"   OR  members: [ { username: charlie, role: push }, ... ]
+    members:
+      - username: charlie
+        role: push
+      - username: dave
+        role: pull
+    # Optional: repo-specific branches (merged with global; same branch name here overrides)
+    # branches:
+    #   - name: release
+    #     protection: false
+  - org: my-company
+    name: auth-service
+    visibility: private
+    description: "Auth & identity service"
+    members:
+      - username: eve
+        role: push
+  # api-gateway gets only global members (no per-repo members)
+  - org: my-company
+    name: api-gateway
+    visibility: private
+    description: "API Gateway"
+
+# People in ALL repos (global). Per-repo members above are merged with these.
+# Roles: admin | push (write) | pull (read)
+# You can use list format (below) OR comma-separated: members: "alice:admin, bob:push"
+# Omitting role uses default (pull): "alice, bob:push" → alice=pull, bob=push
+members:
+  - username: alice
+    role: admin
+  - username: bob
+    role: push
+# Alternative comma-separated form (uncomment to use):
+# members: "alice:admin, bob:push"
+
+# Default branches for all repos. Per-repo branches (if set) are merged; same name overrides.
+# Branch restrictions
+branch_restrictions:
+  # Branches that cannot be deleted (main, develop, staging)
+  branches_protected_from_deletion:
+    - main
+    - develop
+    - staging
+
+branches:
+  - name: main
+    protection:
+      require_pr_reviews: true
+      required_approvals: 2
+      dismiss_stale_reviews: true
+      allow_direct_commits: false     # No direct pushes; all changes via PR
+      allowed_merge_users:            # Only these users can merge PRs into this branch
+        - alice
+        - bob
+      default_reviewers:              # Auto-request these users as reviewers on PRs
+        - charlie
+        - dave
+
+  - name: develop
+    protection:
+      require_pr_reviews: true
+      required_approvals: 1
+      dismiss_stale_reviews: false
+      allow_direct_commits: false
+      allowed_merge_users:
+        - alice
+        - bob
+      default_reviewers:
+        - charlie
+
+  - name: staging
+    protection:
+      require_pr_reviews: true
+      required_approvals: 1
+      dismiss_stale_reviews: false
+      allow_direct_commits: false
+      allowed_merge_users:
+        - alice
+      default_reviewers:
+        - bob
+        - charlie

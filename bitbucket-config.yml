@@ -1,0 +1,102 @@
+# ─────────────────────────────────────────────────
+# Bitbucket example
+# Usage: npx repo-bootstrap --config bitbucket-config.yml
+# ─────────────────────────────────────────────────
+
+provider: bitbucket
+
+auth:
+  username: your-bitbucket-username   # your Bitbucket account username
+  token: your_app_password_here       # Bitbucket App Password (not account password)
+                                      # Create at: Bitbucket → Settings → App passwords
+                                      # Needs: Repositories (read/write/admin), Members (read/write)
+
+# Create multiple repos at once
+# Use singular "repo:" for a single repo; "repos:" for multiple
+repos:
+  - org: my-workspace                 # Bitbucket workspace slug
+    name: payments-service
+    visibility: private
+    description: "Payments microservice"
+    # Optional: repo-specific members (merged with global). List or comma-separated:
+    # members: "charlie:write, dave:read"   OR  members: [ { username: charlie, role: write }, ... ]
+    members:
+      - username: charlie
+        role: write
+      - username: dave
+        role: read
+    # Optional: repo-specific branches (merged with global; same branch name here overrides)
+    # branches:
+    #   - name: release
+    #     protection: false
+  - org: my-workspace
+    name: auth-service
+    visibility: private
+    description: "Auth & identity service"
+    members:
+      - username: eve
+        role: write
+  # api-gateway gets only global members (no per-repo members)
+  - org: my-workspace
+    name: api-gateway
+    visibility: private
+    description: "API Gateway"
+
+# People in ALL repos (global). Per-repo members above are merged with these.
+# Roles: admin | write | read
+# You can use list format (below) OR comma-separated: members: "alice:admin, bob:write"
+# Omitting role uses default (read): "alice, bob:write" → alice=read, bob=write
+members:
+  - username: alice
+    role: admin
+  - username: bob
+    role: write
+# Alternative comma-separated form (uncomment to use):
+# members: "alice:admin, bob:write"
+
+# Default branches for all repos. Per-repo branches (if set) are merged; same name overrides.
+# Branch restrictions
+branch_restrictions:
+  # Branches that cannot be deleted (main, develop, staging)
+  branches_protected_from_deletion:
+    - main
+    - develop
+    - staging
+
+branches:
+  - name: main
+    protection:
+      require_pr_reviews: true
+      required_approvals: 2
+      dismiss_stale_reviews: true
+      allow_direct_commits: false     # No direct pushes; all changes via PR
+      allowed_merge_users:            # Only these users can merge PRs into this branch
+        - alice
+        - bob
+      default_reviewers:              # Auto-request these users as reviewers on PRs
+        - charlie
+        - dave
+
+  - name: develop
+    protection:
+      require_pr_reviews: true
+      required_approvals: 1
+      dismiss_stale_reviews: false
+      allow_direct_commits: false
+      allowed_merge_users:
+        - alice
+        - bob
+      default_reviewers:
+        - charlie
+
+  - name: staging
+    protection:
+      require_pr_reviews: true
+      required_approvals: 1
+      dismiss_stale_reviews: false
+      allow_direct_commits: false
+      allowed_merge_users:
+        - alice
+      default_reviewers:
+        - bob
+        - charlie

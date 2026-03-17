@@ -1,0 +1,24 @@
+{
+  "name": "repo-bootstrap",
+  "version": "1.0.0",
+  "description": "Automate GitHub and Bitbucket repo creation, team members, and branch protection from a single config file",
+  "bin": {
+    "repo-bootstrap": "./bin/index.js"
+  },
+  "scripts": {
+    "start": "node bin/index.js"
+  },
+  "dependencies": {
+    "@octokit/rest": "^20.0.2",
+    "axios": "^1.6.0",
+    "chalk": "^4.1.2",
+    "commander": "^11.1.0",
+    "js-yaml": "^4.1.0",
+    "prompts": "^2.4.2"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "keywords": ["github", "bitbucket", "repo", "scaffold", "devops", "automation"],
+  "license": "MIT"
+}
